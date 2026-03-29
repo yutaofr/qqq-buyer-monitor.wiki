@@ -101,6 +101,10 @@ flowchart TD
 
     Strategic_Pipeline --> Tactical_Pipeline
 
+
+## 5. Architectural Regime Framework (Visual)
+![QQQ v10.0 Regime Framework (Traditional Chinese)](https://github.com/yutaofr/qqq-buyer-monitor/blob/main/docs/images/regime_framework_tc.png?raw=true)
+
     subgraph Tactical_Pipeline ["战术决策 (DCA 节奏)"]
         TC{部署逻辑分支}
         TC -- "Blood-Chip Override" --> FAST["DEPLOY_FAST (2.0x)"]
