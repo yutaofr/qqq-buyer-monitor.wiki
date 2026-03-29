@@ -8,11 +8,7 @@
 
 ### 1.1 核心因子 (v10 新增)
 *   **ERP (股权风险溢价)**：衡量股票相对于债券的投资性价比。
-*   **市场广度 (Market Breadth)**：站上 200 日均线的股票比例，识别指数上涨是否由
-
-## 4. Architectural Regime Framework (v10.0)
-![QQQ v10.0 Regime Framework (Traditional Chinese)](https://github.com/yutaofr/qqq-buyer-monitor/blob/main/docs/images/regime_framework_tc.png?raw=true)
-少数巨头虚假支撑。
+*   **市场广度 (Market Breadth)**：站上 200 日均线的股票比例，识别指数上涨是否由少数巨头虚假支撑。
 *   **均线偏离 (Price vs MA200)**：识别系统性趋势的长线方向。
 
 ### 1.2 五大周期状态 (Cycle Regimes)
