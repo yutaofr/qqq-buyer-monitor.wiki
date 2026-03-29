@@ -11,11 +11,6 @@
 *   **市场广度 (Market Breadth)**：站上 200 日均线的股票比例，识别指数上涨是否由少数巨头虚假支撑。
 *   **均线偏离 (Price vs MA200)**：识别系统性趋势的长线方向。
 
-
-## 5. Architectural Regime Framework (Visual)
-![QQQ v10.0 Regime Framework (Traditional Chinese)](https://github.com/yutaofr/qqq-buyer-monitor/blob/main/docs/images/regime_framework_tc.png?raw=true)
-
-
 ### 1.2 五大周期状态 (Cycle Regimes)
 
 1.  **BUST (清算/崩解)**
@@ -105,10 +100,6 @@ flowchart TD
     end
 
     Strategic_Pipeline --> Tactical_Pipeline
-
-
-## 5. Architectural Regime Framework (Visual)
-![QQQ v10.0 Regime Framework (Traditional Chinese)](https://github.com/yutaofr/qqq-buyer-monitor/blob/main/docs/images/regime_framework_tc.png?raw=true)
 
     subgraph Tactical_Pipeline ["战术决策 (DCA 节奏)"]
         TC{部署逻辑分支}
