@@ -1,0 +1,119 @@
+# QQQ Monitor 用户决策手册 (v10.0)
+
+本手册详细介绍了 `qqq-monitor` v10.0 系统背后的三重决策架构：**周期识别 (Cycle Factor)**、**战略配置 (Strategic/Beta)** 与 **战术部署 (Tactical/Deployment)**。v10.0 的核心进化在于引入了基于第一性原理的“周期因子”，彻底解决了杠杆工具 (QLD) 的使用时机问题，实现“锁定风险，释放暴利”。
+
+---
+
+## 1. 周期识别决策：QLD 准入机制 (Cycle Factor)
+
+**目标**：判断当前身处宏观周期的哪个阶段，并据此对 QLD（2倍杠杆）施加强制性的“准入否决权”。
+
+### 1.1 核心因子 (v10 新增)
+*   **ERP (股权风险溢价)**：衡量股票相对于债券的投资性价比。
+*   **市场广度 (Market Breadth)**：站上 200 日均线的股票比例，识别指数上涨是否由少数巨头虚假支撑。
+*   **均线偏离 (Price vs MA200)**：识别系统性趋势的长线方向。
+
+### 1.2 五大周期状态 (Cycle Regimes)
+
+1.  **BUST (清算/崩解)**
+    *   **判定**：信用利差 >= 650bps 或（信用加速上升 + 流动性枯竭 + 广度/趋势双破位）。
+    *   **约束**：**QLD 占比上限 = 0%**。敞口上限强制截断至 0.5x。
+2.  **CAPITULATION (投降/血筹底部)**
+    *   **判定**：信用利差 >= 600bps 且 ERP >= 4.5%（极度便宜），且伴随严重回撤或广度崩溃，但信用加速度已平稳。
+    *   **约束**：**QLD 准入！上限 25%**。这是整个周期中唯一允许重仓杠杆的“黄金左侧”窗口。
+3.  **LATE_CYCLE (周期尾声/高估值紧缩)**
+    *   **判定**：ERP < 2.5%（极致昂贵）且伴随利差抬升、广度恶化或趋势破位。
+    *   **约束**：**QLD 占比上限 = 0%**。无情清零杠杆，防范波动率损耗吞噬收益。
+4.  **RECOVERY (复苏期)**
+    *   **判定**：ERP >= 3.5%，利差收窄至 500bps 以下，广度与趋势健康。
+    *   **约束**：**允许少量 QLD (10%)**。作为底仓 QQQ 的利润增强项。
+5.  **MID_CYCLE (中性/常态)**
+    *   **判定**：不满足上述极值条件的常态化市场。
+    *   **约束**：**QLD 占比上限 = 0%**。默认仅持有 QQQ 现货。
+
+---
+
+## 2. 战略配置决策 (Strategic Decision Tree)
+
+**目标**：在满足周期限制的前提下，综合 Class A 宏观因子确定账户的目标 Beta。
+
+### 2.1 风险降级逻辑 (Risk Controller)
+系统根据`信用利差`、`信用加速`、`流动性 ROC` 和`融资压力`进行分类：
+*   **RISK_EXIT (退出)**：回撤突破 30% 预算或处于 Tier-0 CRISIS。上限 **0.5x Beta**。
+*   **RISK_DEFENSE (防御)**：双重压力（如利差 > 500 且流动性紧）。上限 **0.7x Beta**。
+*   **RISK_REDUCED (减仓)**：单一压力或 Class A 数据缺失。上限 **0.85x Beta**。
+*   **RISK_ON (进取)**：处于 Euphoric 制度或利差极低且无加速。上限 **1.2x Beta**。
+
+### 2.2 最终截断 (Total Ceiling)
+**最终敞口上限 = min(Risk_Ceiling, Cycle_Ceiling)**。
+**最终 QLD 比例 = min(Risk_State_Cap, Cycle_Cap)**。
+
+---
+
+## 3. 战术部署决策 (Tactical Decision Tree)
+
+**目标**：优化新增资金（New Cash）的入场节奏，通过分层逻辑捕捉极端机会。
+
+### 3.1 部署上限 (Deployment Ceiling)
+v10.0 采用双重锁死机制：`min(风险控制器上限, Tier-0 默认上限)`。在 `BUST` 或 `LATE_CYCLE` 环境下，即使再好的战术信号，入场也会被降级。
+
+### 3.2 抄底奥义：三路血筹 (Blood-Chip Override)
+当系统处于 `CRISIS` (危机) 制度时，常规部署是暂停的，但满足以下任一“血筹”条件可强制开启 **FAST (2.0x)** 部署：
+1.  **流动性反转 (Liquidity Reversal)**：回撤严重但流动性 ROC 边际改善且信用加速止步。
+2.  **恐慌性投降 (Panic Exhaustion)**：回撤 > 20%，投降分极高，且伴随 Price-VIX 背离。
+3.  **主力资金流支持 (Smart Money Support)**：回撤 > 18%，MFI 资金流背离且价格触及成交量 POC 关键带。
+
+### 3.3 其他分支
+*   **左尾确认 (Left-Tail)**：回撤 >= 12% 且 20 日短期趋势极弱。判定为非危机崩坏，开启 **FAST (2.0x)**。
+*   **战术压力暂停 (Tactical Pause)**：`tactical_stress_score >= 70`。市场过热或超买，即使一切安好也强制 **PAUSE**。
+*   **浅层回调 (Shallow Pullback)**：回撤 >= 8% 且 5 日收益止跌回升。开启 **FAST (2.0x)**。
+
+---
+
+## 4. 全局决策逻辑图 (v10 Mermaid)
+
+```mermaid
+flowchart TD
+    subgraph Input_Layer ["输入层: 全因子索引"]
+        direction LR
+        A["Class A: 信用, 利差, 流动性, 压力"]
+        B["Class B: 战术压力, 回报, 背离"]
+        C["Class C: ERP, 广度, MA200 周期因子"]
+    end
+
+    Input_Layer --> Cycle_Engine
+
+    subgraph Cycle_Engine ["v10 周期引擎 (QLD 准入)"]
+        CE{周期状态分类}
+        CE -- "CAPITULATION" --> CYC_CAP["QLD OK (25%) / Ceiling 1.2"]
+        CE -- "BUST" --> CYC_BUST["QLD NO / Ceiling 0.5"]
+        CE -- "LATE_CYCLE" --> CYC_LATE["QLD NO / Ceiling 0.8"]
+        CE -- "RECOVERY" --> CYC_REC["QLD OK (10%) / Ceiling 1.0"]
+        CE -- "MID/NEUTRAL" --> CYC_MID["QLD NO / Ceiling 0.9"]
+    end
+
+    Cycle_Engine --> Strategic_Pipeline
+    
+    subgraph Strategic_Pipeline ["战略决策 (Beta 建议)"]
+        RC{风险控制器}
+        RC -- "Veto / Stress" --> RC_Final["计算风险上限 Risk_Ceiling"]
+        RC_Final --> Beta_Out["最终: Target Beta = min(Risk, Cycle)"]
+        Beta_Out --> QLD_Cap["最终: QLD 占比 = min(RC_State, Cycle_Cap)"]
+    end
+
+    Strategic_Pipeline --> Tactical_Pipeline
+
+    subgraph Tactical_Pipeline ["战术决策 (DCA 节奏)"]
+        TC{部署逻辑分支}
+        TC -- "Blood-Chip Override" --> FAST["DEPLOY_FAST (2.0x)"]
+        TC -- "Tactical Stress >= 70" --> PAUSE["DEPLOY_PAUSE (0.0x)"]
+        TC -- "Left-Tail / Pullback" --> FAST
+        TC -- "Structural Stress" --> SLOW["DEPLOY_SLOW (0.5x)"]
+        TC -- "Normal" --> BASE["DEPLOY_BASE (1.0x)"]
+        
+        FAST & SLOW & BASE -- "应用周期/风险双重截断" --> Final_DCA["输出: DCA 乘数"]
+    end
+```
+
+---
+*注：v10.0 核心哲学——将 QLD 视为“限时体验卡”，仅在周期的绝望底部（Capitulation）与初期复苏（Recovery）中使用，周期高位严禁任何杠杆暴露。*
