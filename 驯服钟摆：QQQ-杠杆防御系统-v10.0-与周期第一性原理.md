@@ -1,7 +1,11 @@
+# 《驯服钟摆：QQQ 杠杆防御系统 v10.0 与周期第一性原理》
+
 > **“投资的成功不在于买好东西，而在于买得好。”**
 ---
 
 ## 一、 真实世界的驱动齿轮：六大宏观周期体系
+
+![The Macro Pendulum](https://github.com/yutaofr/qqq-buyer-monitor/blob/main/docs/images/macro_pendulum.png?raw=true)
 
 市场不是随机游走的布朗运动，而是由多组互相咬合、且波峰波谷错位的周期齿轮驱动的钟摆。对于重仓纳斯达克 100（QQQ）及其杠杆衍生品（QLD）的系统而言，必须剥离新闻噪音，直视以下六大真实周期的运转机制：
 
@@ -47,33 +51,128 @@ v10.0 系統基於**定價的第一性原理**，將六大週期強行「降維�
 
 系統不聽華爾街的故事，只看週期碰撞後留下的物理足跡：
 
-* **盈利週期 + 貨幣/通脹週期 $\rightarrow$ 壓縮為 `ERP` (股權風險溢價)**：分子是盈利預期，分母是無風險利率。`ERP` 直接宣判當前市場的定價是“極度昂貴”還是“遍地黃金”。
-* **信貸週期 + 流動性週期 $\rightarrow$ 壓縮為 `Credit Spread & Acceleration`**：不看 M2，只看高收益債利差及其加速度。這代表了市場裡最真實的違約恐懼和資金成本。
-* **資本開支週期 + 心理情緒週期 $\rightarrow$ 壓縮為 `Breadth`, `Trend` & `Drawdown`**：不看新聞情緒，只看有多少股票跌破 200 日均線，以及散戶爆倉砸出的物理深坑。
+* **盈利周期 + 货币/通胀周期 $\rightarrow$ 压缩为 `ERP` (股权风险溢价)**：
 
-### 2. 絕對優先級狀態機 (The Hierarchical Veto Gates)
+<p align="center">
+  <img src="https://github.com/yutaofr/qqq-buyer-monitor/blob/main/docs/images/erp_speedometer.svg?raw=true" width="400" alt="ERP 宏观定价仪表盘"/>
+</p>
 
-系統將這些壓縮後的指標，倒進一個自上而下的漏斗中，實施不平等的生殺大權：
+$$
+ERP = \frac{100}{PE_{fwd}} - Y_{real}
+$$
 
-1. **第一層絕對統治：流動性休克 (`BUST`)**
-    * `IF Spread >= 650 OR (Accel >= 15 AND Trend Break)`。
-    * **邏輯**：當信貸斷裂時，估值再便宜也無效。系統一票否決其他所有週期，強制進入 0.5x 防守死局。**注意：BUST 擁有最高優先級，在極端危機期（如 2020 年 3 月）會先於 CAPITULATION 觸發，確保生存。**
-2. **第二層嚴苛共振：絕望投降 (`CAPITULATION`)**
-    * `IF Spread >= 600 AND ERP >= 4.5% AND Drawdown >= 18% AND Accel <= 0`。
-    * **邏輯**：這是一個極其嚴苛的 **AND 門**。情緒崩潰、估值極低、信貸休克但美聯儲已出手止血。四大週期完美共振，系統才允許拔出 QLD 進行獵殺。
-3. **第三層結構腐爛：週期末端 (`LATE_CYCLE`)**
-    * `IF ERP < 2.5% AND (Spread >= 450 OR Breadth <= 40%)`。
-    * **邏輯**：沒有發生暴跌，但定價週期（ERP）極度昂貴。此時只要信貸微縮或廣度腐爛，系統立刻觸發 **OR 門**，強制沒收杠杆權限，防患於未崩。
+分子是盈利预期，分母是无风险利率。$ERP$ 直接宣判当前市场的定价是“极度昂贵”还是“遍地黄金”。历史证明，$ERP < 2.5\%$ 是泡沫破裂的数学先行指标。
+
+* **信贷周期 + 流动性周期 $\rightarrow$ 压缩为 `Credit Spread & Acceleration`**：
+
+<p align="center">
+  <img src="https://github.com/yutaofr/qqq-buyer-monitor/blob/main/docs/images/credit_pulse.svg?raw=true" width="500" alt="Credit Spread Event Horizon"/>
+</p>
+
+$$
+\alpha_{S} = \frac{S_t - S_{t-20}}{20} \quad \text{(信用利差加速度阈值: > 15 bps)}
+$$
+
+$$
+ROC_{L} = \frac{L_t - L_{t-20}}{L_{t-20}} \times 100\% \quad \text{(流动性变化率阈值: < -2\%)}
+$$
+
+不看 M2，只看高收益债利差及其加速度。这代表了市场里最真实的违约恐惧和资金成本。    
+
+* **资本开支周期 + 心理情绪周期 $\rightarrow$ 压缩为 `Breadth`, `Trend` & `Drawdown`**：
+    不看新闻情绪，只看有多少股票跌破 200 日均线，以及散户爆仓砸出的物理深坑。
+
+### 2. 绝对优先级状态机 (The Hierarchical Veto Gates)
+
+系统将这些压缩后的指标，倒进一个自上而下的漏斗中，实施不平等的生杀大权：
+
+```mermaid
+flowchart TD
+    subgraph T0 [Tier-0: 宏观指挥官 Macro Commander]
+        direction TB
+        M((宏观数据)) --> G{Regime 门禁}
+        G -- "🚨 BUST / CRISIS" --> H[0.5x 强制防御仓位]
+        G -- "🛡️ 安全 / 结构紧缩" --> T1_Start
+    end
+
+    subgraph T1 [Tier-1: 战术引擎 Tactical Engine]
+        direction TB
+        T1_Start --> D{周期状态 Cycle State}
+        D -- "💎 CAPITULATION" --> Hunt[QLD 波动率猎杀]
+        D -- "⚖️ NEUTRAL" --> DCA[基础 Beta 定投]
+        D -- "✂️ LATE_CYCLE" --> Trim[周期末端减仓]
+    end
+
+    classDef crisis fill:#FFEBEE,stroke:#B71C1C,stroke-width:2px,color:#B71C1C;
+    classDef hunting fill:#E8F5E9,stroke:#1B5E20,stroke-width:2px,color:#1B5E20;
+    classDef neutral fill:#ECEFF1,stroke:#455A64,stroke-width:1px,color:#455A64;
+    
+    class H crisis;
+    class Hunt hunting;
+    class DCA neutral;
+```
+
+### 1. 第一层绝对统治：流动性休克 (BUST)
+
+$$
+\text{BUST} \equiv (S \ge 650) \lor (\alpha_{S} \ge 15 \land \text{趋势破位})
+$$
+
+![Liquidity Shock Surface](https://github.com/yutaofr/qqq-buyer-monitor/blob/main/docs/images/liquidity_shock_surface.png?raw=true)
+
+* **逻辑**：当信贷断裂时，估值再便宜也无效。系统一票否决其他所有周期，强制进入 0.5x 防守死局。**注意：BUST 拥有最高优先级，在极端危机期（如 2020 年 3 月）会先于 CAPITULATION 触发，确保生存。**
+
+### 2. 第二层严苛共振：绝望投降 (CAPITULATION)
+
+* **准则**：`IF Spread >= 600 AND ERP >= 4.5% AND Drawdown >= 18% AND Accel <= 0`。
+* **逻辑**：这是一个极其严苛的 **AND 门**。情绪崩溃、估值极低、信贷休克但美联储已出手止血。四大周期完美共振，系统才允许拔出 QLD 进行猎杀。
+
+### 3. 第三层结构腐烂：周期末端 (LATE_CYCLE)
+
+* **准则**：`IF ERP < 2.5% AND (Spread >= 450 OR Breadth <= 40%)`。
+* **逻辑**：没有发生暴跌，但定价周期（ERP）极度昂贵。此时只要信贷微缩或广度腐烂，系统立刻触发 **OR 门**，强制没收杠杆权限，防患于未崩。
+
 
 ---
 
-## 三、 資產投射：週期矩陣下的兵力部署
+## 三、 资产投射：周期矩阵下的兵力部署
 
-基於上述收斂後的單一週期狀態，系統對 `QQQ` / `QLD` / `Cash` 的投射擁有不可違抗的物理學邊界。
+基于上述收敛后的单一周期状态，系统对 `QQQ` / `QLD` / `Cash` 的投射拥有不可违抗的物理学边界。
 
-* **QQQ（納指 100 現貨）**：**可穿越週期的核心 Beta**。但在 `LATE_CYCLE` 和 `BUST` 階段，其總敞口上限被無情壓制到 `0.80` 和 `0.50`。
-* **QLD（2倍杠杆）**：**被剝奪常態生存權的戰術核彈**。在 `MID_CYCLE`、`LATE_CYCLE`、`BUST` 三個階段，QLD 的允許佔比被死死焊死在 **0.0%**。它只被允許在 `CAPITULATION` (上限 25%) 和 `RECOVERY` (上限 10%) 時，用來收割波動率坍塌的暴利。
-* **現金 (Cash)**：在定價昂貴或流動性休克期，提供絕對的無風險 Alpha，並為底部的“血籌碼”掠奪充當唯一的彈藥庫。
+| 周期状态 (Regime) | QQQ 上限 | QLD 上限 | 核心逻辑 |
+| :--- | :--- | :--- | :--- |
+| **BUST** | 50% | 0% | 生存至上，现金为王 |
+| **CAPITULATION** | 80% | 25% | 波动率收割，血筹码猎杀 |
+| **RECOVERY** | 100% | 10% | 趋势回归，初步杠杆 |
+| **MID_CYCLE** | 100% | 0% | 长期 Beta 穿越 |
+| **LATE_CYCLE** | 80% | 0% | 结构性防御，强制去杠杆 |
+
+```mermaid
+flowchart LR
+    subgraph Allocation [核心资产配置矩阵 Asset Allocation Matrix]
+        direction LR
+        B[BUST 流动性休克] -->|0.5x 限额| Q1[QQQ 现货]
+        B -->|0% 禁令| L1[QLD 杠杆]
+        C[CAPITULATION 绝望投降] -->|0.8x 抄底| Q2[QQQ 现货]
+        C -->|25% 猎杀| L2[QLD 杠杆]
+        N[NEUTRAL 周期中性] -->|1.0x 满仓| Q3[QQQ 现货]
+        N -->|0% 观望| L3[QLD 杠杆]
+        L[LATE_CYCLE 周期末端] -->|0.8x 结构减仓| Q4[QQQ 现货]
+        L -->|0% 禁令| L4[QLD 杠杆]
+    end
+
+    classDef qqq fill:#E8EAF6,stroke:#1A237E,stroke-width:1px,color:#1A237E;
+    classDef qld fill:#FFF3E0,stroke:#E67E22,stroke-width:1px,color:#E67E22;
+    classDef crisis fill:#FFEBEE,stroke:#B71C1C,stroke-width:1px,color:#B71C1C;
+    
+    class Q1,Q2,Q3,Q4 qqq;
+    class L1,L2,L3,L4 qld;
+    class B crisis;
+```
+
+* **QQQ（纳指 100 现货）**：**可穿越周期的核心 Beta**。但在 `LATE_CYCLE` 和 `BUST` 阶段，其总敞口上限被无情压制到 `0.80` 和 `0.50`。
+* **QLD（2倍杠杆）**：**被剥夺常态生存权的战术核弹**。在 `MID_CYCLE`、`LATE_CYCLE`、`BUST` 三个阶段，QLD 的允许占比被死死焊死在 **0.0%**。它只被允许在 `CAPITULATION` (上限 25%) 和 `RECOVERY` (上限 10%) 时，用来收割波动率坍塌的暴利。
+* **现金 (Cash)**：在定价昂贵或流动性休克期，提供绝对的无风险 Alpha，并为底部的“血筹码”掠夺充当唯一的弹药库。
 
 ---
 
@@ -91,10 +190,32 @@ v10.0 系統基於**定價的第一性原理**，將六大週期強行「降維�
 * **來源**：[ICE BofA US High Yield Index OAS (Series: BAMLH0A0HYM2)](https://fred.stlouisfed.org/series/BAMLH0A0HYM2) 及 [Gilchrist & Zakrajsek (2012) AER 研究](https://doi.org/10.1257/aer.102.4.1692)。
 * **證據**：450 bps 代表資金成本越過長期均值的一個標準差，是信貸週期轉向收縮的臨界點。**650 bps 則是華爾街機構 VaR 風控模型的強制平倉線**，一旦觸發，通常對應系統性流動性踩踏（如 2008 年雷曼破產後，2020 年 3 月熔斷期）。GZ (2012) 證明了超額債券溢價（EBP）對經濟衰退具有強大的領先預測力。
 
-### 3. 承重牆與物理廢墟：Breadth 40% 與 Drawdown 18%
+### 3. 承重墙与物理废墟：Breadth 40% 与 Drawdown 18% (Rigorous Physics)
 
-* **來源**：[Meb Faber 趨勢跟蹤研究 (2007)](https://mebfaber.com/2007/04/01/a-quantitative-approach-to-tactical-asset-allocation/) 及華爾街技術性熊市定義。
-* **證據**：廣度（如標普 500 成分股站上 200 日均線的比例）跌破 40% 意味著市場上漲僅靠極少數權重股支撐，底層流動性已枯竭。18% 的回撤是 2 倍杠杆賬戶 (QLD) 觸發 50% 淨值損耗（Margin Call 臨界點）的物理門檻，是判斷“絕望投降 (Capitulation)”的統計學起點。
+* **来源**：[Meb Faber 趋势跟踪研究 (2007)](https://mebfaber.com/2007/04/01/a-quantitative-approach-to-tactical-asset-allocation/) 及华尔街技术性熊市定义。
+* **证据**：广度（如标普 500 成分股站上 200 日均线的比例）跌破 40% 意味着市场上涨仅靠极少数权重股支撑，底层流动性已枯竭。
+* **杠杆物理学 (Leverage Physics)**：
+
+<p align="center">
+  <img src="https://github.com/yutaofr/qqq-buyer-monitor/blob/main/docs/images/leverage_decay.svg?raw=true" width="550" alt="The Volatility Decay Trap"/>
+</p>
+
+    $$DD_{QLD} = 2 \times DD_{QQQ} + \delta_{decay}$$
+    18% 的回撤是 2 倍杠杆账户 (QLD) 触发 40%~50% 净值损耗（Margin Call 临界点）的物理门槛，是判断“绝望投降 (Capitulation)”的统计学起点。
+
+```mermaid
+flowchart LR
+    QQQ[QQQ 回撤: 18%] -->|2倍杠杆| QLD[QLD 回撤: 36%]
+    QLD -->|波动率磨损| Penalty((δ-Decay 损耗))
+    Penalty -->|实际净值损失| Threshold{杠杆生存线}
+    Threshold -- "☠️ -50% 断头台" --> MC[强制平仓 / 已归零]
+    Threshold -- "稳定状态" --> Hold[生存穿越]
+
+    classDef danger fill:#FFEBEE,stroke:#B71C1C,stroke-width:2px,color:#B71C1C;
+    classDef stable fill:#E8F5E9,stroke:#1B5E20,stroke-width:1px,color:#1B5E20;
+    class MC danger;
+    class Hold stable;
+```
 
 ---
 
