@@ -6,6 +6,7 @@
 
 參考文檔：
 * [驯服钟摆：QQQ 杠杆防御系统 v10.0 与周期第一性原理](https://github.com/yutaofr/qqq-buyer-monitor/wiki/%E9%A9%AF%E6%9C%8D%E9%92%9F%E6%91%86%EF%BC%9AQQQ-%E6%9D%A0%E6%9D%86%E9%98%B2%E5%BE%A1%E7%B3%BB%E7%BB%9F-v10.0-%E4%B8%8E%E5%91%A8%E6%9C%9F%E7%AC%AC%E4%B8%80%E6%80%A7%E5%8E%9F%E7%90%86)
+* [以霍华德马克斯的虚拟视角，对v10.0系统模型的评判](https://github.com/yutaofr/qqq-buyer-monitor/wiki/%E4%BB%A5%E9%9C%8D%E5%8D%8E%E5%BE%B7%E9%A9%AC%E5%85%8B%E6%96%AF%E7%9A%84%E8%99%9A%E6%8B%9F%E8%A7%86%E8%A7%92%EF%BC%8C%E5%AF%B9v10.0%E7%B3%BB%E7%BB%9F%E6%A8%A1%E5%9E%8B%E7%9A%84%E8%AF%84%E5%88%A4)
 
 **目标**：判断当前身处宏观周期的哪个阶段，并据此对 QLD（2倍杠杆）施加强制性的“准入否决权”。
 
