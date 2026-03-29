@@ -4,6 +4,9 @@
 
 ## 1. 周期识别决策：QLD 准入机制 (Cycle Factor)
 
+參考文檔：
+* [驯服钟摆：QQQ 杠杆防御系统 v10.0 与周期第一性原理](https://github.com/yutaofr/qqq-buyer-monitor/wiki/%E9%A9%AF%E6%9C%8D%E9%92%9F%E6%91%86%EF%BC%9AQQQ-%E6%9D%A0%E6%9D%86%E9%98%B2%E5%BE%A1%E7%B3%BB%E7%BB%9F-v10.0-%E4%B8%8E%E5%91%A8%E6%9C%9F%E7%AC%AC%E4%B8%80%E6%80%A7%E5%8E%9F%E7%90%86)
+
 **目标**：判断当前身处宏观周期的哪个阶段，并据此对 QLD（2倍杠杆）施加强制性的“准入否决权”。
 
 ### 1.1 核心因子 (v10 新增)
