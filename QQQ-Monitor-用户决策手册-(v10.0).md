@@ -1,5 +1,3 @@
-# QQQ Monitor 用户决策手册 (v10.0)
-
 本手册详细介绍了 `qqq-monitor` v10.0 系统背后的三重决策架构：**周期识别 (Cycle Factor)**、**战略配置 (Strategic/Beta)** 与 **战术部署 (Tactical/Deployment)**。v10.0 的核心进化在于引入了基于第一性原理的“周期因子”，彻底解决了杠杆工具 (QLD) 的使用时机问题，实现“锁定风险，释放暴利”。
 
 ---
