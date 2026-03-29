@@ -6,6 +6,10 @@
 
 **目标**：判断当前身处宏观周期的哪个阶段，并据此对 QLD（2倍杠杆）施加强制性的“准入否决权”。
 
+
+## 5. Architectural Regime Framework (Visual)
+![QQQ v10.0 Regime Framework (Traditional Chinese)](https://github.com/yutaofr/qqq-buyer-monitor/blob/main/docs/images/regime_framework_tc.png?raw=true)
+
 ### 1.1 核心因子 (v10 新增)
 *   **ERP (股权风险溢价)**：衡量股票相对于债券的投资性价比。
 *   **市场广度 (Market Breadth)**：站上 200 日均线的股票比例，识别指数上涨是否由少数巨头虚假支撑。
