@@ -57,9 +57,9 @@ v10.0 采用双重锁死机制：`min(风险控制器上限, Tier-0 默认上限
 
 ### 3.2 抄底奥义：三路血筹 (Blood-Chip Override)
 当系统处于 `CRISIS` (危机) 制度时，常规部署是暂停的，但满足以下任一“血筹”条件可强制开启 **FAST (2.0x)** 部署：
-1.  **流动性反转 (Liquidity Reversal)**：回撤严重但流动性 ROC 边际改善且信用加速止步。
-2.  **恐慌性投降 (Panic Exhaustion)**：回撤 > 20%，投降分极高，且伴随 Price-VIX 背离。
-3.  **主力资金流支持 (Smart Money Support)**：回撤 > 18%，MFI 资金流背离且价格触及成交量 POC 关键带。
+1.  **流动性反转 (Liquidity Reversal)**：回撤严重但流动性 ROC 邊際改善且信用加速止步。
+2.  **恐慌性投降 (Panic Exhaustion)**：回撤 > 20%，投降分極高，且伴隨 Price-VIX 背離。
+3.  **主力資金流支持 (Smart Money Support)**：回撤 > 18%，MFI 資金流背離且價格觸及成交量 POC 關鍵帶。
 
 ### 3.3 其他分支
 *   **左尾确认 (Left-Tail)**：回撤 >= 12% 且 20 日短期趋势极弱。判定为非危机崩坏，开启 **FAST (2.0x)**。
@@ -68,21 +68,21 @@ v10.0 采用双重锁死机制：`min(风险控制器上限, Tier-0 默认上限
 
 ---
 
-## 4. 全局决策逻辑图 (v10 Mermaid)
+## 4. 全局决策邏輯圖 (v10 Mermaid)
 
 ```mermaid
 flowchart TD
-    subgraph Input_Layer ["输入层: 全因子索引"]
+    subgraph Input_Layer ["輸入層: 全因子索引"]
         direction LR
-        A["Class A: 信用, 利差, 流动性, 压力"]
-        B["Class B: 战术压力, 回报, 背离"]
-        C["Class C: ERP, 广度, MA200 周期因子"]
+        A["Class A: 信用, 利差, 流動性, 壓力"]
+        B["Class B: 戰術壓力, 回報, 背離"]
+        C["Class C: ERP, 廣度, MA200 週期因子"]
     end
 
     Input_Layer --> Cycle_Engine
 
-    subgraph Cycle_Engine ["v10 周期引擎 (QLD 准入)"]
-        CE{周期状态分类}
+    subgraph Cycle_Engine ["v10 週期引擎 (QLD 准入)"]
+        CE{週期狀態分類}
         CE -- "CAPITULATION" --> CYC_CAP["QLD OK (25%) / Ceiling 1.2"]
         CE -- "BUST" --> CYC_BUST["QLD NO / Ceiling 0.5"]
         CE -- "LATE_CYCLE" --> CYC_LATE["QLD NO / Ceiling 0.8"]
@@ -92,26 +92,31 @@ flowchart TD
 
     Cycle_Engine --> Strategic_Pipeline
     
-    subgraph Strategic_Pipeline ["战略决策 (Beta 建议)"]
-        RC{风险控制器}
-        RC -- "Veto / Stress" --> RC_Final["计算风险上限 Risk_Ceiling"]
-        RC_Final --> Beta_Out["最终: Target Beta = min(Risk, Cycle)"]
-        Beta_Out --> QLD_Cap["最终: QLD 占比 = min(RC_State, Cycle_Cap)"]
+    subgraph Strategic_Pipeline ["戰略決策 (Beta 建議)"]
+        RC{風險控制器}
+        RC -- "Veto / Stress" --> RC_Final["計算風險上限 Risk_Ceiling"]
+        RC_Final --> Beta_Out["最終: Target Beta = min(Risk, Cycle)"]
+        Beta_Out --> QLD_Cap["最終: QLD 佔比 = min(RC_State, Cycle_Cap)"]
     end
 
     Strategic_Pipeline --> Tactical_Pipeline
 
-    subgraph Tactical_Pipeline ["战术决策 (DCA 节奏)"]
-        TC{部署逻辑分支}
+    subgraph Tactical_Pipeline ["戰術決策 (DCA 節奏)"]
+        TC{部署邏輯分支}
         TC -- "Blood-Chip Override" --> FAST["DEPLOY_FAST (2.0x)"]
         TC -- "Tactical Stress >= 70" --> PAUSE["DEPLOY_PAUSE (0.0x)"]
         TC -- "Left-Tail / Pullback" --> FAST
         TC -- "Structural Stress" --> SLOW["DEPLOY_SLOW (0.5x)"]
         TC -- "Normal" --> BASE["DEPLOY_BASE (1.0x)"]
         
-        FAST & SLOW & BASE -- "应用周期/风险双重截断" --> Final_DCA["输出: DCA 乘数"]
+        FAST & SLOW & BASE -- "應用週期/風險雙重截斷" --> Final_DCA["輸出: DCA 乘數"]
     end
 ```
+
+---
+
+## 5. Architectural Regime Framework (Visual)
+![Regime Framework (Traditional Chinese)](https://github.com/yutaofr/qqq-buyer-monitor/blob/main/docs/images/regime_framework_tc.png?raw=true)
 
 ---
 *注：v10.0 核心哲学——将 QLD 视为“限时体验卡”，仅在周期的绝望底部（Capitulation）与初期复苏（Recovery）中使用，周期高位严禁任何杠杆暴露。*
