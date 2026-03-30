@@ -26,8 +26,8 @@ graph TD
     E -->|信息熵惩罚| F(Behavioral Guard)
     F -->|物理结算锁| G[最终决策输出]
 
-    style D fill:#f9f,stroke:#333,stroke-width:4px
-    style G fill:#00ff00,stroke:#333,stroke-width:2px
+    style D stroke:#333,stroke-width:4px
+    style G stroke:#333,stroke-width:2px
 ```
 
 1.  **数据防毒面具 (Scrubbing)**：过滤幽灵报价，当数据质量低于 0.5 时，系统强制进入 **CASH (避险)** 模式。
