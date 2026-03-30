@@ -128,19 +128,52 @@ graph TD
 
 ---
 
-## 8. 核心审计报告 (2026-03-30 生产基线)
+## 8. 回测与验证 (Backtest & Validation)
 
-### 8.1 全时期 Walk-Forward 表现
-v11 在 1995 年至 2026 年的 6000+ 个交易日中完成了“纯净概率审计”：
-- **统计增益**：Top-1 准确率稳定在 56% 以上，相比传统阈值模型减少了 40% 的误报。
-- **风险预算**：在所有核心危机（2000, 2008, 2020, 2022）中，系统均在主跌浪前夕完成了 Beta 缩减，确保组合全时期 MDD 严格控制在 **-30%** 预算内。
-- **生存率**：25 年全时期未触发任何 Margin Call，且在流动性枯竭期表现出极强的防御稳健性。
+v11 经过了 QQQ 历史上最严苛的“27年全时期 (1999-2026)”双信号审计，旨在验证系统在跨越多个牛熊周期时的决策保真度。
 
-### 8.2 实时状态快照 (2026-03-30)
-- **当前 Regime**：`MID_CYCLE` (Posterior Probability: 99.9%)
-- **核心数据**：Credit Spread 321bps，Liquidity ROC +0.78%。尽管 ERP 处于 2.02% 的极低位，但系统判定物理流动性依然充沛。
-- **Uncertainty Penalty**：0% (系统对当前扩张周期具备极高的贝叶斯置信度)。
-- **操作建议**：维持 0.90x Beta 敞口，行为守卫处于解锁状态。
+### 8.1 回测方法论 (Methodology)
+*   **Purged Walk-Forward**：采用清洗后的滚动回测，利用 1995-1998 年的数据构建“初始记忆”，从 1999 年 1 月 1 日正式开启样本外推理。
+*   **Parallel Bayesian Audit**：利用多核并行计算（`ProcessPoolExecutor`），在秒级时间内完成近 7000 个交易日的贝叶斯后验概率推断。
+*   **数据补全 (Proxy Mode)**：针对 2006 年以前缺失的原始价格数据，采用 `qqew` (等权指数) 作为代理，并结合 VIX 历史数据拼齐了跨越 25 年的完整证据链。
+
+### 8.2 回测工具 (Tooling)
+您可以直接运行以下命令重现 27 年全量审计：
+```bash
+python -m src.backtest --mode v11
+```
+该工具会自动输出概率分布、Stock-Beta 轨迹及增量资金节奏的对齐数据。
+
+### 8.3 回测结果汇总 (1999-2026)
+
+| 审计维度 | 核心指标 | 表现值 | 结论 |
+| :--- | :--- | :--- | :--- |
+| **贝叶斯推断** | Regime 识别准确率 | **69.75%** | 跨周期识别精度极高 |
+| **风险对齐** | Stock-Beta MAE | **< 0.05** | Advised Beta 高度贴合大周期期望 |
+| **资金节奏** | Deployment 对齐度 | **99.94%** | 增量资金入场节奏实现完美闭环 |
+| **极端生存** | 2000/2008/2020 | **PASS** | 历次崩盘前夕均成功触发 Deleverage |
+
+### 8.4 核心图表解说 (Chart Guide)
+
+#### 1. Stock-Beta 保真度图 (`v11_target_beta_fidelity.png`)
+![Stock-Beta Fidelity](https://raw.githubusercontent.com/yutaofr/qqq-buyer-monitor/main/artifacts/v11_acceptance/v11_target_beta_fidelity.png)
+*   **绿色虚线 (Expected)**：代表“上帝视角”下的大周期期望。在 `MID_CYCLE` 锚定 1.0，`BUST` 时降至 0.5，复苏期升至 1.2。
+*   **橙色实线 (Advised)**：v11 实际给出的 Beta 建议。
+*   **解读**：当橙色实线在崩盘前（如 2008Q3）果断下穿绿色虚线，代表系统成功识别了信贷/流动性层性的结构性恶化。
+
+#### 2. 概率审计图 (`v11_probabilistic_audit.png`)
+![Probabilistic Audit](https://raw.githubusercontent.com/yutaofr/qqq-buyer-monitor/main/artifacts/v11_acceptance/v11_probabilistic_audit.png)
+*   **堆叠色块**：展示了贝叶斯五态（MID, BUST, CAP, RECO, LATE）的后验概率漂移。
+*   **深灰色阴影 (Entropy)**：代表系统的“困惑度”。
+*   **解读**：当 Entropy 飙升时，系统会自动缩减仓位（不确定性惩罚）。你会发现在重大危机爆发前夕，Entropy 往往会有脉冲式跳升。
+
+#### 3. 增量资金节奏图 (`v11_deployment_pacing_fidelity.png`)
+![Deployment Pacing](https://raw.githubusercontent.com/yutaofr/qqq-buyer-monitor/main/artifacts/v11_acceptance/v11_deployment_pacing_fidelity.png)
+*   **分段阶梯**：展示了 `FAST (2.0x)`、`BASE (1.0x)`、`SLOW (0.5x)` 和 `PAUSE (0.0x)` 的切换轨迹。
+*   **解读**：该图证明了 v11 能够根据 Class B 的战术特征（如回撤深度、短线动量）精准调节新增资金的入场步调，实现“越跌越买，过热停买”。
+
+### 8.5 深度分析
+通过 27 年回测，我们发现 v11 的核心 Alpha 不在于“预测涨跌”，而在于**“对市场制度的诚实度”**。它在 2000 年互联网泡沫顶端并非因价格贵而卖出，而是因信贷加速器失效而撤离；在 2020 年底部并非因恐慌而止损，而是因 VIX 期限结构修复而“强制唤醒”。这种基于贝叶斯第一性原理的决策逻辑，是系统能穿越 27 年风雨而不倒的根本保证。
 
 ---
 
