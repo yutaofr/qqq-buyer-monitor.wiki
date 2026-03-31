@@ -374,9 +374,9 @@ timeline
 
 #### 可视化审计成果
 
-- **制度概率演变图 (25年全量审计)**：[v11_probabilistic_audit.png](../artifacts/v11_acceptance/v11_probabilistic_audit.png)
-- **Beta 保真度对齐图 (25年全量审计)**：[v11_target_beta_fidelity.png](../artifacts/v11_acceptance/v11_target_beta_fidelity.png)
-- **增量资金分号段部署图 (25年全量审计)**：[v11_deployment_pacing_fidelity.png](../artifacts/v11_acceptance/v11_deployment_pacing_fidelity.png)
+- **制度概率演变图 (25年全量审计)**：[v11_probabilistic_audit.png](https://raw.githubusercontent.com/yutaofr/qqq-buyer-monitor/main/artifacts/v11_acceptance/v11_probabilistic_audit.png)
+- **Beta 保真度对齐图 (25年全量审计)**：[v11_target_beta_fidelity.png](https://raw.githubusercontent.com/yutaofr/qqq-buyer-monitor/main/artifacts/v11_acceptance/v11_target_beta_fidelity.png)
+- **增量资金分号段部署图 (25年全量审计)**：[v11_deployment_pacing_fidelity.png](https://raw.githubusercontent.com/yutaofr/qqq-buyer-monitor/main/artifacts/v11_acceptance/v11_deployment_pacing_fidelity.png)
 
 ---
 
