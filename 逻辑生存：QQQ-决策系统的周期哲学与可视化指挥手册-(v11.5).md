@@ -141,8 +141,13 @@ $$P(x_i | R) = \frac{1}{\sqrt{2\pi\sigma_R^2}} \exp\left(-\frac{(x_i - \mu_R)^2}
 
 #### 贝叶斯期望值推导
 
-- **贝叶斯期望 Beta (Raw Beta Expectation)**：$$\beta_{raw} = \sum_{r \in \mathcal{R}} P(r | \mathbf{e}) \cdot \beta_{base}(r)$$
-- **贝叶斯期望夏普 (Bayesian Expected Sharpe)**：$$E[S] = \sum_{r \in \mathcal{R}} P(r | \mathbf{e}) \cdot S_r$$
+- **贝叶斯期望 Beta (Raw Beta Expectation)**：
+
+$$\beta_{raw} = \sum_{r \in \mathcal{R}} P(r | \mathbf{e}) \cdot \beta_{base}(r)$$
+
+- **贝叶斯期望夏普 (Bayesian Expected Sharpe)**：
+
+$$E[S] = \sum_{r \in \mathcal{R}} P(r | \mathbf{e}) \cdot S_r$$
 
 其中，$S_r$ 为各制度在审计历史中的实证收益风险比（夏普比率）。
 
@@ -173,6 +178,7 @@ graph TD
 #### 核心定价算子 (Entropy Haircut)
 
 $$H(P) = -\sum_{k \in \mathcal{R}} p_k \log_2 p_k$$
+
 $$\beta_{final} = \beta_{base}(R_{max}) \cdot (1 - \text{Clip}(\frac{H(P) - H_{min}}{H_{max} - H_{min}}, 0, 1))^\alpha$$
 
 | 参数 | 物理意义 | 系统逻辑作用 |
@@ -403,6 +409,7 @@ graph TD
 ```
 
 **KDE 似然估算子 (Kernel Density Likelihood)：**
+
 $$\hat{f}_H(\mathbf{X}) = \frac{1}{nh^d} \sum_{i=1}^n K\left(\frac{\mathbf{X} - \mathbf{X}_i}{h}\right)$$
 
 | 参数 | 物理意义 | 系统逻辑作用 |
@@ -427,6 +434,7 @@ graph LR
 ```
 
 **马氏几何离群防护面 (Geometric Outlier Guard)：**
+
 $$D_M(\mathbf{x}) = \sqrt{(\mathbf{x} - \mathbf{\mu})^T \mathbf{\Sigma}^{-1} (\mathbf{x} - \mathbf{\mu})}$$
 
 | 参数 | 物理意义 | 系统逻辑作用 |
