@@ -149,7 +149,7 @@ $$\beta_{raw} = \sum_{r \in \mathcal{R}} P(r | \mathbf{e}) \cdot \beta_{base}(r)
 
 $$E[S] = \sum_{r \in \mathcal{R}} P(r | \mathbf{e}) \cdot S_r$$
 
-其中，$S_r$ 为各制度在审计历史中的实证收益风险比（夏普比率）。
+其中， $S_{r}$  为各制度在审计历史中的实证收益风险比（夏普比率）。
 
 ### 3.2 Shannon 熵：量化你的“迷茫度”
 
