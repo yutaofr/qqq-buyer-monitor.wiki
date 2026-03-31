@@ -365,7 +365,7 @@ $$\mathbf{v}_t = \nabla F(x_t) \approx F(x_t) - \text{SMA}(F(x), n)$$
 
 $$BS = \frac{1}{N} \sum_{t=1}^N \sum_{k=1}^R (f_{tk} - o_{tk})^2$$
 
-其中，$f_{tk}$ 为预测概率，$o_{ti}$ 为实际观测的独热编码（One-hot）。
+其中， $f_{tk}$  为预测概率， $o_{ti}$  为实际观测的独热编码（One-hot）。
 
 ### 7.3 关键时点逻辑复盘
 
