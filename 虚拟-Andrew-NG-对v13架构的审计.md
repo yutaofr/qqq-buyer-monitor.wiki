@@ -90,7 +90,7 @@
    1 feature_log_lh = -0.5 * (np.log(2.0 * np.pi * var) + ((x - theta) ** 2) / var)
    2 scaled_log_lh = feature_log_lh / tau_map.get(root_mapping[f_name], base_tau)
   你们对标准的正态分布对数似然除以了一个温度系数 tau（配置中为 3.0）。
-   * 在数学上，这相当于对似然概率开 $\tau$ 次方：$P(x|y)^{\frac{1}{\tau}}$。
+   * 在数学上，这相当于对似然概率开 $\tau$ 次方： $P(x|y)^{\frac{1}{\tau}}$  。
    * 这种加权朴素贝叶斯 (Weighted Naive Bayes) 结合 Temperature Scaling 的做法，是深度学习中防止模型在多路信号叠加时产生过度自信（Overconfidence）的经典方案（类似 Softmax Temperature）。它强制平滑了分布，让系统即使在接收到多个强信号时，也不会盲目给出 100% 的绝对概率，而是保留了对未知风险的敬畏（维持一定的熵）。
 
   3. 非对称灵敏度 (Asymmetric Tau)：信号的频域分离
@@ -126,8 +126,8 @@
   在 calculate_normalized_entropy 中，你们没有直接使用原始熵值，而是做了一次极其关键的归一化处理：
    1 max_h = np.log2(len(p_vals))
    2 return h / max_h if max_h > 0 else 0.0
-   * 数学合理性：如果系统有 4 个 Regime 状态，最大原始熵是 $log_2(4) = 2$。如果不做归一化，随着状态数量的增加，阈值的物理意义就会漂移。
-   * 通过除以最大可能熵（$Max\_H$），你们把任何维度下的不确定性都映射到了 [0.0, 1.0] 的绝对物理空间。
+   * 数学合理性：如果系统有 4 个 Regime 状态，最大原始熵是  $log_2(4) = 2$  。如果不做归一化，随着状态数量的增加，阈值的物理意义就会漂移。
+   * 通过除以最大可能熵（  $Max\_H$  ），你们把任何维度下的不确定性都映射到了 [0.0, 1.0] 的绝对物理空间。
        * 0.0 代表绝对确信（100% 押注在某一个政权，这是完美的低熵状态）。
        * 1.0 代表绝对无知（所有政权概率均等，系统处于混沌状态）。
    * 这使得后续的所有风控逻辑（Haircut）完全摆脱了对具体政权数量（State Count）的依赖。这是一个极为优雅的架构设计。
@@ -140,7 +140,7 @@
    2 confidence = float(np.exp(-0.6 * (base_h**2)))
    3 return float(base_beta) * confidence
   这是一个极具工程美感的公式（我甚至在代码注释中看到了“Rationalized by ML Expert”的字样，名副其实）：
-   * 公式本质上是一个均值为0的半高斯核函数：$Confidence = e^{-k \cdot x^2}$，其中 $x$ 是缩放后的熵。
+   * 公式本质上是一个均值为0的半高斯核函数： $Confidence = e^{-k \cdot x^2}$  ，其中 $x$ 是缩放后的熵。
    * 非线性惩罚的艺术：
        * 当信息熵 $H_{norm}$ 在 0.1~0.4 的低区时，$x^2$ 非常小，指数衰减极慢。系统能保持 90% 以上的目标 Beta，不会因为微小的杂音而无谓地降低资金利用率（防抖）。
        * 当信息熵 $H_{norm}$ 突破 0.7 进入高危冲突区时，$x^2$ 的非线性加速会导致 $Confidence$ 断崖式下降，系统会迅速切断风险敞口（De-risking）。
@@ -274,8 +274,8 @@
    1     def _entropy_barrier(entropy: float, n_states: int) -> float:
    2         return (h / max(1e-6, 1.0 - h)) / states
        * 这是一个非常精妙的 Odds-Ratio（优势比） 设计，并将系统信息熵（$h$）作为核心变量。
-       * 如果系统当前低熵（非常确信），$h \to 0$，则势垒极低。一旦发现新的政权概率超越当前政权，系统会毫不犹豫地果断切换（Fast Reaction to Strong Signals）。
-       * 如果系统当前高熵（极度混沌分歧），$h \to 1$，势垒会呈指数级飙升。此时，任何一个微弱领先的“挑战者政权（Challenger）”都无法轻易推翻“现任政权（Current Regime）”。挑战者必须持续多日积累优势（Evidence Accumulation），直到突破高耸的熵势垒，系统才会承认政权更迭。这完美符合“疑罪从无（Inertia）”的工程原则。
+       * 如果系统当前低熵（非常确信），$h \to 0$  ，则势垒极低。一旦发现新的政权概率超越当前政权，系统会毫不犹豫地果断切换（Fast Reaction to Strong Signals）。
+       * 如果系统当前高熵（极度混沌分歧），$h \to 1$  ，势垒会呈指数级飙升。此时，任何一个微弱领先的“挑战者政权（Challenger）”都无法轻易推翻“现任政权（Current Regime）”。挑战者必须持续多日积累优势（Evidence Accumulation），直到突破高耸的熵势垒，系统才会承认政权更迭。这完美符合“疑罪从无（Inertia）”的工程原则。
 
   2. 连续仓位稳定器：InertialBetaMapper
   这是整个系统中让我最为惊艳的一个数学设计。在从概率计算出原始 Beta 后，你们没有简单地使用 EMA，而是引入了二阶动力学平滑模型 (Second-Order Kinetic Smoothing)。
@@ -289,7 +289,7 @@
    7     self.velocity *= 0.2  # Momentum braking
    * 物理学隐喻（Kinetic Model）：
        * delta 充当外力 (Force)：目标 Beta 和当前实际 Beta 之间的差值。
-       * friction 充当摩擦力：它与熵成反比。当熵（$h$）极高时，说明模型陷入严重混乱，摩擦力巨大，系统“步履维艰”，仓位调整的“速度 (velocity)”会被死死压制。
+       * friction 充当摩擦力：它与熵成反比。当熵（  $h$  ）极高时，说明模型陷入严重混乱，摩擦力巨大，系统“步履维艰”，仓位调整的“速度 (velocity)”会被死死压制。
        * evidence 则是累积位移，必须突破由熵决定的 threshold，才会真正触发底层 Beta 的物理变动。
    * 防止锯齿振荡 (Eliminate Sawtooth Oscillations)：
       当目标 Beta 在 0.5 到 0.6 之间频繁震荡时，这种动力学模型会依靠动量刹车（Momentum Braking: velocity *= 0.2）机制，像汽车的避震器一样，把所有无意义的微小仓位调整全部吸收掉（Deadband），极大地降低了换手率。
