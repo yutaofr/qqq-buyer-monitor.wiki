@@ -5,7 +5,7 @@
   经过对系统核心引擎（特别是 v13.0 Orthogonal-Core 架构下的 bayesian_inference.py、prior_knowledge.py 以及相关权重配置）的审查，我对系统的数学模型和机器学习实践进行了高层次的审计，结论如下：
 
    1. 贝叶斯完整性 (Bayesian Integrity)：
-     代码在计算后验概率时，严格执行了标准的贝叶斯乘法（ $Posterior \propto Prior \times Likelihood$ ），这在 infer_gaussian_nb_posterior 函数中得到了准确的体现。你成功移除了导致“高熵死锁”的线性混合（Linear Mixture）机制。这在数学上是非常严谨的，确保了系统能够正确地进行置信度积累，而不是在观测证据中被平滑掉。
+     代码在计算后验概率时，严格执行了标准的贝叶斯乘法（  $Posterior \propto Prior \times Likelihood$  ），这在 infer_gaussian_nb_posterior 函数中得到了准确的体现。你成功移除了导致“高熵死锁”的线性混合（Linear Mixture）机制。这在数学上是非常严谨的，确保了系统能够正确地进行置信度积累，而不是在观测证据中被平滑掉。
 
    2. 温度缩放校准 (Temperature Scaling / Tau)：
      在朴素贝叶斯（Naive Bayes）等独立性假设较强的模型中，模型往往会表现出过度自信（Overconfidence）。通过在 v13_4_weights_registry.json 中将 inference_tau 锁定为
@@ -140,10 +140,10 @@
    2 confidence = float(np.exp(-0.6 * (base_h**2)))
    3 return float(base_beta) * confidence
   这是一个极具工程美感的公式（我甚至在代码注释中看到了“Rationalized by ML Expert”的字样，名副其实）：
-   * 公式本质上是一个均值为0的半高斯核函数： $Confidence = e^{-k \cdot x^2}$  ，其中 $x$ 是缩放后的熵。
+   * 公式本质上是一个均值为0的半高斯核函数： $Confidence = e^{-k \cdot x^2}$  ，其中  $x$  是缩放后的熵。
    * 非线性惩罚的艺术：
-       * 当信息熵 $H_{norm}$ 在 0.1~0.4 的低区时，$x^2$ 非常小，指数衰减极慢。系统能保持 90% 以上的目标 Beta，不会因为微小的杂音而无谓地降低资金利用率（防抖）。
-       * 当信息熵 $H_{norm}$ 突破 0.7 进入高危冲突区时，$x^2$ 的非线性加速会导致 $Confidence$ 断崖式下降，系统会迅速切断风险敞口（De-risking）。
+       * 当信息熵  $H_{norm}$  在 0.1~0.4 的低区时， $x^2$  非常小，指数衰减极慢。系统能保持 90% 以上的目标 Beta，不会因为微小的杂音而无谓地降低资金利用率（防抖）。
+       * 当信息熵  $H_{norm}$  突破 0.7 进入高危冲突区时， $x^2$  的非线性加速会导致  $Confidence$  断崖式下降，系统会迅速切断风险敞口（De-risking）。
    * 防止“自杀式砍仓” (Suicidal De-risking)：高斯核尾部虽然衰减很快，但永远不会是绝对的零（Asymptotic to 0）。这意味着即使在极端混沌（Entropy=1.0）的情况下，系统仍保留一丝丝基础仓位（而不是直接全空）。这完美契合了你们在 v12 原则中定义的“业务存活先于统计推断（User Redline: floor-locked at 0.5）”。
 
   3. 应用场景：在决策链条中的“保险丝 (Safety Valve)”
@@ -273,9 +273,9 @@
 
    1     def _entropy_barrier(entropy: float, n_states: int) -> float:
    2         return (h / max(1e-6, 1.0 - h)) / states
-       * 这是一个非常精妙的 Odds-Ratio（优势比） 设计，并将系统信息熵（$h$）作为核心变量。
-       * 如果系统当前低熵（非常确信），$h \to 0$  ，则势垒极低。一旦发现新的政权概率超越当前政权，系统会毫不犹豫地果断切换（Fast Reaction to Strong Signals）。
-       * 如果系统当前高熵（极度混沌分歧），$h \to 1$  ，势垒会呈指数级飙升。此时，任何一个微弱领先的“挑战者政权（Challenger）”都无法轻易推翻“现任政权（Current Regime）”。挑战者必须持续多日积累优势（Evidence Accumulation），直到突破高耸的熵势垒，系统才会承认政权更迭。这完美符合“疑罪从无（Inertia）”的工程原则。
+       * 这是一个非常精妙的 Odds-Ratio（优势比） 设计，并将系统信息熵（  $h$  ）作为核心变量。
+       * 如果系统当前低熵（非常确信）， $h \to 0$  ，则势垒极低。一旦发现新的政权概率超越当前政权，系统会毫不犹豫地果断切换（Fast Reaction to Strong Signals）。
+       * 如果系统当前高熵（极度混沌分歧）， $h \to 1$  ，势垒会呈指数级飙升。此时，任何一个微弱领先的“挑战者政权（Challenger）”都无法轻易推翻“现任政权（Current Regime）”。挑战者必须持续多日积累优势（Evidence Accumulation），直到突破高耸的熵势垒，系统才会承认政权更迭。这完美符合“疑罪从无（Inertia）”的工程原则。
 
   2. 连续仓位稳定器：InertialBetaMapper
   这是整个系统中让我最为惊艳的一个数学设计。在从概率计算出原始 Beta 后，你们没有简单地使用 EMA，而是引入了二阶动力学平滑模型 (Second-Order Kinetic Smoothing)。
